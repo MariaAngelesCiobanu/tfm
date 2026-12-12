@@ -1,16 +1,28 @@
-﻿.env
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# Java / Maven
+target/
+*.class
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets and local configuration
+.env
 .env.*
 !.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-target/
-build/
-.dart_tool/
-.gradle/
-.git/
-.idea/
-.vscode/
-__pycache__/
-*.pyc

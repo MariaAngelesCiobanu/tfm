@@ -1,20 +1,23 @@
+
 package com.kefera.backend.controller;
+
 import com.kefera.backend.entity.Producto;
 import com.kefera.backend.service.ProductoService;
-import org.springframework.web.bind.annotation.*;
 import com.kefera.backend.dto.ProductoDetalleDTO;
-import java.util.ArrayList;
 
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/api/productos")
 public class ProductoController {
 
     private final ProductoService service;
 
-    public ProductoController(
-            ProductoService service) {
+    public ProductoController(ProductoService service) {
         this.service = service;
     }
 
@@ -22,61 +25,42 @@ public class ProductoController {
     public List<Producto> obtenerProductos() {
         return service.obtenerTodos();
     }
+
     @GetMapping("/categoria/{id}")
     public List<Producto> obtenerPorCategoria(
             @PathVariable Integer id) {
-
-    return service.obtenerPorCategoria(id);
-}
-
-@GetMapping("/{id}")
-public Producto obtenerProducto(
-        @PathVariable Integer id) {
-
-    return service.obtenerPorId(id);
-}
-
-@GetMapping("/{id}/detalle")
-public ProductoDetalleDTO obtenerDetalleProducto(
-        @PathVariable Integer id) {
-
-    Producto producto =
-            service.obtenerEntidadPorId(id);
-
-    if (producto == null) {
-        return null;
+        return service.obtenerPorCategoria(id);
     }
 
-    ProductoDetalleDTO dto =
-            new ProductoDetalleDTO();
+    @GetMapping("/{id}")
+    public Producto obtenerProducto(
+            @PathVariable Integer id) {
+        return service.obtenerPorId(id);
+    }
 
-    dto.setIdProducto(
-            producto.getIdProducto());
+    @GetMapping("/{id}/detalle")
+    public ProductoDetalleDTO obtenerDetalleProducto(
+            @PathVariable Integer id) {
 
-    dto.setNombre(
-            producto.getNombre());
+        Producto producto = service.obtenerEntidadPorId(id);
 
-    dto.setDescripcion(
-            producto.getDescripcion());
+        if (producto == null) {
+            return null;
+        }
 
-    dto.setPrecio(
-            producto.getPrecio());
+        ProductoDetalleDTO dto = new ProductoDetalleDTO();
 
-    dto.setCalorias(
-            producto.getCalorias());
+        dto.setIdProducto(producto.getIdProducto());
+        dto.setNombre(producto.getNombre());
+        dto.setDescripcion(producto.getDescripcion());
+        dto.setPrecio(producto.getPrecio());
+        dto.setCalorias(producto.getCalorias());
+        dto.setTiempoPreparacion(producto.getTiempoPreparacion());
+        dto.setNivelPicante(producto.getNivelPicante());
 
-    dto.setTiempoPreparacion(
-            producto.getTiempoPreparacion());
+        dto.setIngredientes(new ArrayList<>());
+        dto.setAlergenos(new ArrayList<>());
 
-    dto.setNivelPicante(
-            producto.getNivelPicante());
-
-    dto.setIngredientes(
-            new ArrayList<>());
-
-    dto.setAlergenos(
-            new ArrayList<>());
-
-    return dto;
-}
+        return dto;
+    }
 }
