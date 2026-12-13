@@ -20,6 +20,13 @@ class _LoginPageState
       TextEditingController();
 
   @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
 
     return Scaffold(
@@ -160,10 +167,7 @@ class _LoginPageState
 
                         onPressed: () {
 
-                          Navigator.pushNamed(
-                            context,
-                            "/register",
-                          );
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage()));
                         },
 
                         child: const Text(
