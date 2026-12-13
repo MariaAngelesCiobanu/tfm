@@ -22,15 +22,15 @@ class _BurgerDetailPageState
   final ApiService apiService = ApiService();
 
   late Future<dynamic> detalleFuture;
+  late Future<List<dynamic>> recomendacionesFuture;
 
   @override
   void initState() {
     super.initState();
 
-    detalleFuture =
-        apiService.obtenerDetalleProducto(
-      widget.idProducto,
-    );
+    detalleFuture = apiService.obtenerDetalleProducto(widget.idProducto);
+    recomendacionesFuture =
+        apiService.obtenerRecomendaciones(widget.idProducto);
   }
   String obtenerImagen(String nombre) {
   switch (nombre.toLowerCase()) {
@@ -229,14 +229,87 @@ class _BurgerDetailPageState
                 const SizedBox(height: 24),
 
                 FutureBuilder<List<dynamic>>(
-                  future: apiService.obtenerRecomendaciones(widget.idProducto),
+                  future: recomendacionesFuture,
                   builder: (context, recomendacionesSnapshot) {
-                    if (!recomendacionesSnapshot.hasData ||
+                    Widget contenido;
+
+                    if (recomendacionesSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      contenido = const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 18),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFFD4AF37),
+                          ),
+                        ),
+                      );
+                    } else if (recomendacionesSnapshot.hasError) {
+                      contenido = Text(
+                        "No se pudieron cargar las recomendaciones. "
+                        "${recomendacionesSnapshot.error}",
+                        style: const TextStyle(color: Colors.white70),
+                      );
+                    } else if (recomendacionesSnapshot.data == null ||
                         recomendacionesSnapshot.data!.isEmpty) {
-                      return const SizedBox.shrink();
+                      contenido = const Text(
+                        "Todavía no hay recomendaciones para este producto.",
+                        style: TextStyle(color: Colors.white70),
+                      );
+                    } else {
+                      final recomendaciones = recomendacionesSnapshot.data!;
+                      contenido = Column(
+                        children: recomendaciones.map<Widget>((elemento) {
+                          if (elemento is! Map) {
+                            return const SizedBox.shrink();
+                          }
+
+                          final recomendacion =
+                              Map<String, dynamic>.from(elemento);
+                          final nombre =
+                              recomendacion["nombre"]?.toString() ?? "Producto";
+                          final precio =
+                              recomendacion["precio"]?.toString() ?? "";
+
+                          return Card(
+                            color: Colors.black87,
+                            child: ListTile(
+                              leading: const CircleAvatar(
+                                backgroundColor: Color(0xFFD4AF37),
+                                child: Icon(Icons.restaurant, color: Colors.black),
+                              ),
+                              title: Text(
+                                nombre,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              subtitle: Text(
+                                precio.isEmpty ? "Recomendación" : "$precio €",
+                                style: const TextStyle(
+                                  color: Color(0xFFD4AF37),
+                                ),
+                              ),
+                              trailing: IconButton(
+                                tooltip: "Añadir al carrito",
+                                icon: const Icon(
+                                  Icons.add_shopping_cart,
+                                  color: Color(0xFFD4AF37),
+                                ),
+                                onPressed: () {
+                                  Carrito.agregar(recomendacion);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        "$nombre añadido al carrito",
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
                     }
 
-                    final recomendaciones = recomendacionesSnapshot.data!;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -250,34 +323,7 @@ class _BurgerDetailPageState
                           ),
                         ),
                         const SizedBox(height: 10),
-                        ...recomendaciones.map((recomendacion) {
-                          final nombre = recomendacion["nombre"]?.toString() ?? "Producto";
-                          final precio = recomendacion["precio"]?.toString() ?? "";
-                          return Card(
-                            color: Colors.black87,
-                            child: ListTile(
-                              leading: const CircleAvatar(
-                                backgroundColor: Color(0xFFD4AF37),
-                                child: Icon(Icons.restaurant, color: Colors.black),
-                              ),
-                              title: Text(nombre, style: const TextStyle(color: Colors.white)),
-                              subtitle: Text(
-                                precio.isEmpty ? "Recomendación" : "$precio €",
-                                style: const TextStyle(color: Color(0xFFD4AF37)),
-                              ),
-                              trailing: IconButton(
-                                tooltip: "Añadir al carrito",
-                                icon: const Icon(Icons.add_shopping_cart, color: Color(0xFFD4AF37)),
-                                onPressed: () {
-                                  Carrito.agregar(recomendacion);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text("$nombre añadido al carrito")),
-                                  );
-                                },
-                              ),
-                            ),
-                          );
-                        }),
+                        contenido,
                       ],
                     );
                   },
