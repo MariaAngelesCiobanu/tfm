@@ -210,7 +210,12 @@ class _CategoriaPageState extends State<CategoriaPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => BurgerDetailPage(
-                              idProducto: producto['idProducto'],
+                              idProducto: int.tryParse(
+                                (producto['idProducto'] ??
+                                        producto['id_producto'] ??
+                                        producto['id'])
+                                    .toString(),
+                              ) ?? 0,
                             ),
                           ),
                         );
