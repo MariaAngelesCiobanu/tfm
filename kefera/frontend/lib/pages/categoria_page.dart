@@ -328,39 +328,6 @@ class _CategoriaPageState extends State<CategoriaPage> {
       appBar: AppBar(
         backgroundColor: negro,
         elevation: 0,
-        actions: [
-          IconButton(
-            tooltip: 'Abrir carrito',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CarritoPage()),
-              ).then((_) {
-                if (mounted) setState(() {});
-              });
-            },
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.shopping_bag_outlined, color: doradoClaro),
-                if (Carrito.productos.isNotEmpty)
-                  Positioned(
-                    right: -7,
-                    top: -7,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: dorado, shape: BoxShape.circle),
-                      child: Text(
-                        Carrito.productos.fold<int>(0, (total, item) => total + item.cantidad).toString(),
-                        style: const TextStyle(color: negro, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
         iconTheme: const IconThemeData(color: dorado),
         title: Text(
           widget.nombreCategoria.toUpperCase(),
