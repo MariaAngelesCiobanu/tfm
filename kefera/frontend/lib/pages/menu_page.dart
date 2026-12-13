@@ -72,8 +72,11 @@ class SeccionesMenuPage extends StatelessWidget {
         children: [
                 Positioned.fill(
                 child: Image.asset(
-                  'assets/images/backgrounds/menu',
+                  'assets/images/backgrounds/menu.png',
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: negro,
+                  ),
           ),
         ),
 

@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -17,6 +18,13 @@ class _LoginPageState
 
   final passwordController =
       TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -159,10 +167,7 @@ class _LoginPageState
 
                         onPressed: () {
 
-                          Navigator.pushNamed(
-                            context,
-                            "/register",
-                          );
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage()));
                         },
 
                         child: const Text(

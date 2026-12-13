@@ -7,27 +7,36 @@ class CarritoItem {
     this.cantidad = 1,
   });
 
-  double get subtotal {
-    return (producto["precio"] as num).toDouble() * cantidad;
+  double get precioUnitario {
+    final raw = producto["precio"];
+    if (raw is num) return raw.toDouble();
+    return double.tryParse(raw?.toString().replaceAll(',', '.') ?? '') ?? 0;
   }
+
+  double get subtotal => precioUnitario * cantidad;
 }
 
 class Carrito {
   static final List<CarritoItem> productos = [];
 
+  static dynamic _idProducto(Map<String, dynamic> producto) {
+    return producto["idProducto"] ??
+        producto["id_producto"] ??
+        producto["id"];
+  }
+
   static void agregar(Map<String, dynamic> producto) {
-    for (var item in productos) {
-      if (item.producto["idProducto"] == producto["idProducto"]) {
+    final id = _idProducto(producto);
+    for (final item in productos) {
+      final idExistente = _idProducto(item.producto);
+      if (id != null && idExistente != null &&
+          id.toString() == idExistente.toString()) {
         item.cantidad++;
         return;
       }
     }
 
-    productos.add(
-      CarritoItem(
-        producto: producto,
-      ),
-    );
+    productos.add(CarritoItem(producto: producto));
   }
 
   static void eliminar(CarritoItem item) {
@@ -47,13 +56,7 @@ class Carrito {
   }
 
   static double total() {
-    double total = 0;
-
-    for (var item in productos) {
-      total += item.subtotal;
-    }
-
-    return total;
+    return productos.fold<double>(0, (total, item) => total + item.subtotal);
   }
 
   static void vaciar() {

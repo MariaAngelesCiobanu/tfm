@@ -68,6 +68,14 @@ class ApiService {
     throw Exception('Error cargando recomendaciones');
   }
 
+  Future<List<dynamic>> obtenerMetodosPago() async {
+    final response = await _get('/metodos-pago');
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as List<dynamic>;
+    }
+    throw Exception('Error cargando métodos de pago: ${response.statusCode}');
+  }
+
   Future<Map<String, dynamic>?> obtenerCuentaCompartida(
       int numeroMesa) async {
     final response = await _get('/cuentas-compartidas/mesa/$numeroMesa');

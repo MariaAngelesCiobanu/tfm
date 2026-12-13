@@ -206,11 +206,25 @@ class _CategoriaPageState extends State<CategoriaPage> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
+                        final idProducto = int.tryParse(
+                          (producto['idProducto'] ??
+                                  producto['id_producto'] ??
+                                  producto['id'])
+                              .toString(),
+                        );
+                        if (idProducto == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('No se ha podido identificar este producto.'),
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => BurgerDetailPage(
-                              idProducto: producto['idProducto'],
+                              idProducto: idProducto,
                             ),
                           ),
                         );

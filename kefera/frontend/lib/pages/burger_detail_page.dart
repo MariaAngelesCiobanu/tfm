@@ -106,10 +106,16 @@ class _BurgerDetailPageState
                 ClipRRect(
                   borderRadius: BorderRadius.circular(25),
                   child: Image.asset(
-                    obtenerImagen(producto["nombre"]),
+                    obtenerImagen(producto["nombre"]?.toString() ?? ""),
                     height: 280,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      height: 280,
+                      width: double.infinity,
+                      color: const Color(0xFF211D16),
+                      child: const Icon(Icons.restaurant, color: Color(0xFFD4AF37), size: 72),
+                    ),
                   ),
                 ),
 
@@ -219,6 +225,63 @@ class _BurgerDetailPageState
                       ),
                     ),
                   ),
+
+                const SizedBox(height: 24),
+
+                FutureBuilder<List<dynamic>>(
+                  future: apiService.obtenerRecomendaciones(widget.idProducto),
+                  builder: (context, recomendacionesSnapshot) {
+                    if (!recomendacionesSnapshot.hasData ||
+                        recomendacionesSnapshot.data!.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final recomendaciones = recomendacionesSnapshot.data!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "TAMBIÉN TE PUEDE GUSTAR",
+                          style: TextStyle(
+                            color: Color(0xFFD4AF37),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ...recomendaciones.map((recomendacion) {
+                          final nombre = recomendacion["nombre"]?.toString() ?? "Producto";
+                          final precio = recomendacion["precio"]?.toString() ?? "";
+                          return Card(
+                            color: Colors.black87,
+                            child: ListTile(
+                              leading: const CircleAvatar(
+                                backgroundColor: Color(0xFFD4AF37),
+                                child: Icon(Icons.restaurant, color: Colors.black),
+                              ),
+                              title: Text(nombre, style: const TextStyle(color: Colors.white)),
+                              subtitle: Text(
+                                precio.isEmpty ? "Recomendación" : "$precio €",
+                                style: const TextStyle(color: Color(0xFFD4AF37)),
+                              ),
+                              trailing: IconButton(
+                                tooltip: "Añadir al carrito",
+                                icon: const Icon(Icons.add_shopping_cart, color: Color(0xFFD4AF37)),
+                                onPressed: () {
+                                  Carrito.agregar(recomendacion);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text("$nombre añadido al carrito")),
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    );
+                  },
+                ),
 
                 const SizedBox(height: 30),
 
