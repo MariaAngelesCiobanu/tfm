@@ -192,11 +192,11 @@ El backend utiliza el puerto `8080`.
 
 ### 3. Frontend
 
-Desde `kefera/frontend`:
+Desde `kefera/frontend`, instalar las dependencias y ejecutar la aplicación en Google Chrome:
 
 ```bash
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
 
 ### 4. Data Science
