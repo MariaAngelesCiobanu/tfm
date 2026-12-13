@@ -65,7 +65,7 @@ class _CarritoPageState extends State<CarritoPage> {
                     itemBuilder: (context, index) {
                       final item = productos[index];
                       final nombre = item.producto['nombre']?.toString() ?? 'Producto';
-                      final precio = (item.producto['precio'] as num).toDouble();
+                      final precio = item.precioUnitario;
                       return Card(
                         color: tarjeta,
                         margin: const EdgeInsets.only(bottom: 12),
